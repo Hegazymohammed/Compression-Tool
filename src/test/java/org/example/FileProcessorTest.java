@@ -38,6 +38,11 @@ class FileProcessorTest {
         FileProcessor<Map<Character, Integer>> fileProcessor=new FileProcessor<>(   reader,processor);
         Map<Character, Integer> frequencyCounter = new HashMap<>();
         Map<Character, Integer> result=fileProcessor.process("src/main/resources/test.txt", frequencyCounter);
+        assertAll(()->{
+            assertEquals(333, result.get('X'));
+            assertEquals(223000, result.get('t'));
+
+        });
 
 
     }
