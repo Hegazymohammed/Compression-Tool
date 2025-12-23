@@ -1,6 +1,7 @@
 package org.example.huffmanTree;
 
-import java.util.Queue;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 
 public class HuffTree implements Comparable<HuffTree> {
     private   final HuffBaseNode root;
@@ -37,7 +38,13 @@ public class HuffTree implements Comparable<HuffTree> {
                 that.root instanceof HuffInternalNode
         );
     }
-
+    public static HuffTree buildTree(Map<Character,Integer>frequences){
+         Queue<HuffTree>nodes=new PriorityQueue<>();
+         frequences.forEach((key,value)->{
+             nodes.add(new HuffTree(key,value));
+         });
+         return buildTree(nodes);
+    }
     public static HuffTree buildTree(Queue<HuffTree>nodes){
         if(nodes.isEmpty()){
             return null;
@@ -73,6 +80,32 @@ public class HuffTree implements Comparable<HuffTree> {
         }
         return builder.toString();
     }
+    public   Map<Character,String> geAllEncode( ){
+        Map<Character,String>prefixCharacter=new HashMap<>();
+        StringBuilder builder = new StringBuilder();
+         getAllEncode(root, builder, prefixCharacter) ;
+
+
+        return prefixCharacter;
+    }
+
+    public Map<Character, HuffCode>getTableOfPrefix(){
+        Map<Character,HuffCode>tables =new HashMap<>();
+         this.geAllEncode().forEach((key,value)->{
+              tables.put(key,toBitSet(value));
+        });
+      return tables;
+    }
+
+    private static HuffCode toBitSet(String code) {
+        BitSet bits = new BitSet(code.length());
+        for (int i = 0; i < code.length(); i++) {
+            if (code.charAt(i) == '1') {
+                bits.set(i);
+            }
+        }
+        return new HuffCode(bits,bits.length());
+    }
     public static boolean encode(HuffBaseNode node, StringBuilder builder, char target) {
         if (node == null) {
             return false;
@@ -101,6 +134,40 @@ public class HuffTree implements Comparable<HuffTree> {
 
         return false;
     }
+
+
+
+
+    public static void getAllEncode(HuffBaseNode node, StringBuilder builder, Map<Character,String>target) {
+        if (node == null) {
+            return  ;
+        }
+
+        if (node instanceof HuffLeafNode leaf) {
+            target.put(leaf.getElement(), builder.toString());
+            return   ;
+        }
+
+
+        if (node instanceof HuffInternalNode internal) {
+
+
+            builder.append('0');
+            getAllEncode(internal.left(), builder, target);
+
+            builder.deleteCharAt(builder.length() - 1);
+
+
+            builder.append('1');
+            getAllEncode(internal.right(), builder, target) ;
+
+            builder.deleteCharAt(builder.length() - 1);
+        }
+
+
+    }
+
+
 
 
 }
